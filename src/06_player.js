@@ -99,12 +99,14 @@ function updatePlayer(dt) {
   const creative = game.creative;
   const lookX = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), lookY = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
   if (lookX || lookY) { p.yaw -= lookX * 2.2 * dt; p.pitch = clamp(p.pitch - lookY * 1.8 * dt, -1.5, 1.5); }
-  const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-  const moving = f !== 0 || s !== 0;
+  let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  if (touch.active) { f += touch.f; s += touch.s; }
+  const moving = Math.abs(f) > 0.05 || Math.abs(s) > 0.05;
+  const push = Math.min(1, Math.hypot(f, s)); // a half-pushed thumbstick walks slower
   const swim = !game.final && p.pos.y < -1.05;
 
   // sprint and stamina
-  let sprint = (keys.ShiftLeft || keys.ShiftRight) && moving && f >= 0 && !swim && !p.exhausted && !p.drawing;
+  let sprint = (keys.ShiftLeft || keys.ShiftRight || touch.run) && moving && f >= -0.3 && !swim && !p.exhausted && !p.drawing;
   if (sprint) {
     p.sprintT += dt;
     if (!creative && !(S.scarf && p.sprintT < S.scarf)) p.st -= 12 * dt;
@@ -124,7 +126,7 @@ function updatePlayer(dt) {
   const sy = Math.sin(p.yaw), cy = Math.cos(p.yaw);
   let wx = -sy * f + cy * s, wz = -cy * f - sy * s;
   const wl = Math.hypot(wx, wz);
-  if (wl > 0) { wx = (wx / wl) * speed; wz = (wz / wl) * speed; }
+  if (wl > 0) { const sp = speed * (sprint ? 1 : Math.max(0.35, push)); wx = (wx / wl) * sp; wz = (wz / wl) * sp; }
   const k = 1 - Math.exp(-(p.onGround || swim ? 14 : 2.5) * dt);
   p.vel.x += (wx - p.vel.x) * k;
   p.vel.z += (wz - p.vel.z) * k;

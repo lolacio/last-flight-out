@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Last Flight Out</title>
 <meta name="claude:search" content="A first-person low-poly survival roguelike playable in the browser. You gather wood and ore, craft tools and gear, survive monster nights, beat island bosses and repair a crashed plane, then fight a storm boss on the flying plane. Similar to survival crafting roguelikes; a 3D island game with a day and night cycle.">
 <style>* { box-sizing: border-box; }
@@ -146,6 +148,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #toasts { bottom: 150px; }
   #minimap { width: 130px; height: 130px; }
   #powerups { max-width: 50vw; }
+}
+
+/* ---- touch controls (iPad / phones) */
+html, body { -webkit-touch-callout: none; -webkit-user-select: none; touch-action: manipulation; }
+#tc { position: fixed; inset: 0; z-index: 4; display: none; touch-action: none; }
+body.touch #tc.on { display: block; }
+#tc-stick { position: absolute; left: max(36px, env(safe-area-inset-left)); bottom: 40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(20, 22, 48, .28); border: 3px solid rgba(243, 234, 210, .45); pointer-events: none; }
+#tc-stick.live { background: rgba(20, 22, 48, .4); border-color: rgba(243, 234, 210, .7); }
+#tc-knob { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; background: rgba(243, 234, 210, .82); box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+.tc-b { position: absolute; border-radius: 50%; border: 3px solid rgba(243, 234, 210, .55); background: rgba(20, 22, 48, .55); color: #f3ead2; font: 800 15px system-ui, -apple-system, sans-serif; width: 68px; height: 68px; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.tc-b:active { background: rgba(242, 140, 40, .75); }
+.tc-b.big { width: 88px; height: 88px; font-size: 17px; }
+#tc-jump { right: max(28px, env(safe-area-inset-right)); bottom: 36px; }
+#tc-atk { right: max(128px, calc(env(safe-area-inset-right) + 100px)); bottom: 66px; background: rgba(160, 50, 40, .6); }
+#tc-run { right: max(40px, env(safe-area-inset-right)); bottom: 140px; }
+#tc-run.on { background: rgba(79, 179, 169, .85); border-color: #fff; }
+#tc-run.tired { background: rgba(120, 120, 120, .7); }
+#tc-use { right: max(140px, calc(env(safe-area-inset-right) + 112px)); bottom: 168px; }
+#tc-top { position: absolute; right: 200px; top: 16px; display: flex; gap: 8px; }
+.tc-b.sm { position: static; width: auto; height: 40px; padding: 0 14px; border-radius: 20px; font-size: 14px; }
+body.touch #hotbar { pointer-events: auto; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: 10px !important; gap: 4px; }
+body.touch .slot { width: 50px; height: 50px; }
+body.touch .slot img { width: 36px; height: 36px; }
+body.touch #prompt { pointer-events: auto; top: 60%; font-size: 16px; padding: 10px 16px; }
+body.touch #gauges { left: 12px; top: 12px; bottom: auto; gap: 6px; }
+body.touch .gauge { width: 58px; height: 58px; }
+body.touch #powerups { top: 82px; }
+body.touch #coins { left: auto; right: 18px; top: 194px; bottom: auto; }
+body.touch #toasts { right: 14px; bottom: auto; top: 222px; }
+body.touch #crosshair { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+body.touch #dial { transform: scale(.85); transform-origin: 50% 0; }
+@media (max-width: 760px) {
+  body.touch #tc-top { right: 150px; }
+  body.touch #coins { top: 150px; }
+  body.touch #toasts { top: 176px; }
+  body.touch #hotbar { bottom: auto !important; top: 92px; }
 }
 </style>
 </head>
@@ -78949,12 +78987,14 @@ function updatePlayer(dt) {
   const creative = game.creative;
   const lookX = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), lookY = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
   if (lookX || lookY) { p.yaw -= lookX * 2.2 * dt; p.pitch = clamp(p.pitch - lookY * 1.8 * dt, -1.5, 1.5); }
-  const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-  const moving = f !== 0 || s !== 0;
+  let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  if (touch.active) { f += touch.f; s += touch.s; }
+  const moving = Math.abs(f) > 0.05 || Math.abs(s) > 0.05;
+  const push = Math.min(1, Math.hypot(f, s)); // a half-pushed thumbstick walks slower
   const swim = !game.final && p.pos.y < -1.05;
 
   // sprint and stamina
-  let sprint = (keys.ShiftLeft || keys.ShiftRight) && moving && f >= 0 && !swim && !p.exhausted && !p.drawing;
+  let sprint = (keys.ShiftLeft || keys.ShiftRight || touch.run) && moving && f >= -0.3 && !swim && !p.exhausted && !p.drawing;
   if (sprint) {
     p.sprintT += dt;
     if (!creative && !(S.scarf && p.sprintT < S.scarf)) p.st -= 12 * dt;
@@ -78974,7 +79014,7 @@ function updatePlayer(dt) {
   const sy = Math.sin(p.yaw), cy = Math.cos(p.yaw);
   let wx = -sy * f + cy * s, wz = -cy * f - sy * s;
   const wl = Math.hypot(wx, wz);
-  if (wl > 0) { wx = (wx / wl) * speed; wz = (wz / wl) * speed; }
+  if (wl > 0) { const sp = speed * (sprint ? 1 : Math.max(0.35, push)); wx = (wx / wl) * sp; wz = (wz / wl) * sp; }
   const k = 1 - Math.exp(-(p.onGround || swim ? 14 : 2.5) * dt);
   p.vel.x += (wx - p.vel.x) * k;
   p.vel.z += (wz - p.vel.z) * k;
@@ -80638,6 +80678,11 @@ function renderInv() {
   renderCraft();
 }
 function clickSlot(i) {
+  if (touch.active) { // double-tap on a touch screen = double-click
+    const now = performance.now();
+    if (lastTapI === i && now - lastTapT < 400) { lastTapI = -1; useSlot(i); return; }
+    lastTapI = i; lastTapT = now;
+  }
   if (invPick < 0) { if (player.inv[i]) invPick = i; }
   else if (invPick === i) invPick = -1;
   else {
@@ -81511,6 +81556,133 @@ function finalWon() {
   setTimeout(() => { $('fade').style.opacity = 1; }, 2600);
   setTimeout(() => { $('fade').style.opacity = 0; victory(); }, 3600);
 }
+
+// ---- 12_touch.js
+// ---- touch controls for iPad and phones: thumbstick to walk, drag to look, on-screen buttons
+const touch = { active: false, f: 0, s: 0, run: false };
+let lastTapI = -1, lastTapT = 0;
+
+function enableTouch() {
+  if (touch.active) return;
+  touch.active = true;
+  game.noLock = true;
+  document.body.classList.add('touch');
+  $('clicktoplay').classList.add('hidden');
+}
+
+(function setupTouch() {
+  const R = 60;            // how far the knob can travel from the centre of the circle
+  const LOOK = 0.0055;     // radians of turn per pixel dragged
+  const el = document.createElement('div');
+  el.id = 'tc';
+  el.innerHTML = `
+    <div id="tc-stick"><div id="tc-knob"></div></div>
+    <div id="tc-top">
+      <button class="tc-b sm" data-a="inv">Bag</button>
+      <button class="tc-b sm" data-a="map">Map</button>
+      <button class="tc-b sm" data-a="pause">Pause</button>
+    </div>
+    <button class="tc-b" id="tc-run" data-a="run">Run</button>
+    <button class="tc-b" id="tc-use" data-a="use">Use</button>
+    <button class="tc-b big" id="tc-atk" data-a="atk">Hit</button>
+    <button class="tc-b big" id="tc-jump" data-a="jump">Jump</button>`;
+  document.body.appendChild(el);
+  const base = $('tc-stick'), knob = $('tc-knob'), runBtn = $('tc-run');
+
+  let stickId = null, cx = 0, cy = 0;
+  const looks = new Map();   // pointerId -> last x/y, for fingers that turn the camera
+  const held = new Map();    // pointerId -> button action being held
+
+  function homeStick() {
+    stickId = null; touch.f = 0; touch.s = 0;
+    base.style.left = ''; base.style.top = ''; base.style.bottom = '';
+    base.classList.remove('live'); knob.style.transform = '';
+  }
+  function release(id) {
+    const a = held.get(id);
+    if (a === 'jump') keys.Space = false;
+    if (a === 'atk') game.lmb = false;
+    held.delete(id); looks.delete(id);
+    if (id === stickId) homeStick();
+  }
+  function resetAll() { for (const id of [...held.keys(), ...looks.keys()]) release(id); homeStick(); }
+
+  function press(a, ev) {
+    if (a === 'jump') { keys.Space = true; player.jumpBuf = 0.15; }
+    else if (a === 'atk') {
+      game.lmb = true;
+      const it = ITEMS[heldId()];
+      if (it && it.kind === 'station') placeStation(player.sel);
+      looks.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); // drag off the Hit button to aim while attacking
+    }
+    else if (a === 'run') { touch.run = !touch.run; runBtn.classList.toggle('on', touch.run); }
+    else if (a === 'use') doInteract();
+    else if (a === 'inv') { if (!player.dead) openInventory(); }
+    else if (a === 'map') { if (!game.final) openMap(); }
+    else if (a === 'pause') setState('pause');
+  }
+
+  function moveStick(x, y) {
+    let dx = x - cx, dy = y - cy;
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    let f = -dy / R, s = dx / R;
+    if (Math.hypot(f, s) < 0.15) { f = 0; s = 0; }
+    touch.f = f; touch.s = s;
+  }
+
+  el.addEventListener('pointerdown', ev => {
+    if (ev.pointerType === 'touch') enableTouch();
+    if (game.state !== 'play') return;
+    ev.preventDefault();
+    audioInit();
+    try { el.setPointerCapture(ev.pointerId); } catch (e) { /* older browsers */ }
+    const b = ev.target.closest('.tc-b');
+    if (b) { held.set(ev.pointerId, b.dataset.a); press(b.dataset.a, ev); return; }
+    if (ev.clientX < innerWidth * 0.45 && stickId === null) {
+      // the circle jumps to wherever your thumb lands on the left side, like a mobile thumbstick
+      stickId = ev.pointerId;
+      cx = ev.clientX; cy = ev.clientY;
+      base.style.left = (cx - 70) + 'px'; base.style.top = (cy - 70) + 'px'; base.style.bottom = 'auto';
+      base.classList.add('live');
+      moveStick(cx, cy);
+    } else looks.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  });
+  el.addEventListener('pointermove', ev => {
+    if (ev.pointerId === stickId) { moveStick(ev.clientX, ev.clientY); return; }
+    const l = looks.get(ev.pointerId);
+    if (!l || game.state !== 'play') return;
+    player.yaw -= (ev.clientX - l.x) * LOOK;
+    player.pitch = clamp(player.pitch - (ev.clientY - l.y) * LOOK, -1.5, 1.5);
+    l.x = ev.clientX; l.y = ev.clientY;
+  });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, ev => release(ev.pointerId));
+  // stop the page from scrolling, zooming or sending fake mouse clicks while playing
+  el.addEventListener('touchstart', ev => ev.preventDefault(), { passive: false });
+  el.addEventListener('touchmove', ev => ev.preventDefault(), { passive: false });
+  document.addEventListener('gesturestart', ev => ev.preventDefault());
+  document.addEventListener('dblclick', ev => { if (touch.active) ev.preventDefault(); });
+
+  // tap a hotbar slot to hold it, tap the prompt to interact
+  $('hotbar').addEventListener('pointerdown', ev => {
+    const s = ev.target.closest('.slot');
+    if (!s || game.state !== 'play') return;
+    player.sel = [...s.parentNode.children].indexOf(s);
+    invChanged();
+  });
+  $('prompt').addEventListener('pointerdown', () => { if (game.state === 'play') doInteract(); });
+  addEventListener('pointerdown', ev => { if (ev.pointerType === 'touch') enableTouch(); }, true);
+
+  // show the controls only while playing
+  setInterval(() => {
+    const on = touch.active && game.state === 'play' && !player.dead;
+    if (on !== el.classList.contains('on')) { el.classList.toggle('on', on); if (!on) resetAll(); }
+    runBtn.classList.toggle('tired', touch.run && player.exhausted);
+  }, 120);
+
+  if (matchMedia('(pointer: coarse)').matches || /iPad|iPhone|Android/.test(navigator.userAgent)) enableTouch();
+})();
 
 // ---- 99_boot.js
 // ---- start-up: menu wiring, keyboard and mouse input, first frame

@@ -15,6 +15,9 @@ Original first-person survival roguelike in the browser: survive days and nights
 - `window.__lf` exposes game state plus helpers. `__lf.stepSim(seconds)` advances the simulation synchronously, which also works when the browser pane is hidden and requestAnimationFrame is throttled.
 - When pointer lock is unavailable (the in-app browser), the game sets `game.noLock`: hold the right mouse button to look around, or use the arrow keys.
 
+## Touch controls
+- `src/12_touch.js`: Roblox-style thumbstick (left 45% of the screen), drag-to-look on the right, Hit/Jump/Run/Use and Bag/Map/Pause buttons. It turns on with the first touch or a coarse pointer, and sets `game.noLock`. Movement reads `touch.f/s/run` in `updatePlayer`.
+
 ## Not built yet (later)
 - Co-op and Versus mode, and the per-player material and HP scaling (the code assumes 1 player).
 - Passive power-up damage (blades, fireflies, drones, burn) scales by +15% per day, which is our own addition to the doc's base numbers.

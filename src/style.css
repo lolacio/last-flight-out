@@ -140,3 +140,39 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #minimap { width: 130px; height: 130px; }
   #powerups { max-width: 50vw; }
 }
+
+/* ---- touch controls (iPad / phones) */
+html, body { -webkit-touch-callout: none; -webkit-user-select: none; touch-action: manipulation; }
+#tc { position: fixed; inset: 0; z-index: 4; display: none; touch-action: none; }
+body.touch #tc.on { display: block; }
+#tc-stick { position: absolute; left: max(36px, env(safe-area-inset-left)); bottom: 40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(20, 22, 48, .28); border: 3px solid rgba(243, 234, 210, .45); pointer-events: none; }
+#tc-stick.live { background: rgba(20, 22, 48, .4); border-color: rgba(243, 234, 210, .7); }
+#tc-knob { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; background: rgba(243, 234, 210, .82); box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+.tc-b { position: absolute; border-radius: 50%; border: 3px solid rgba(243, 234, 210, .55); background: rgba(20, 22, 48, .55); color: #f3ead2; font: 800 15px system-ui, -apple-system, sans-serif; width: 68px; height: 68px; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.tc-b:active { background: rgba(242, 140, 40, .75); }
+.tc-b.big { width: 88px; height: 88px; font-size: 17px; }
+#tc-jump { right: max(28px, env(safe-area-inset-right)); bottom: 36px; }
+#tc-atk { right: max(128px, calc(env(safe-area-inset-right) + 100px)); bottom: 66px; background: rgba(160, 50, 40, .6); }
+#tc-run { right: max(40px, env(safe-area-inset-right)); bottom: 140px; }
+#tc-run.on { background: rgba(79, 179, 169, .85); border-color: #fff; }
+#tc-run.tired { background: rgba(120, 120, 120, .7); }
+#tc-use { right: max(140px, calc(env(safe-area-inset-right) + 112px)); bottom: 168px; }
+#tc-top { position: absolute; right: 200px; top: 16px; display: flex; gap: 8px; }
+.tc-b.sm { position: static; width: auto; height: 40px; padding: 0 14px; border-radius: 20px; font-size: 14px; }
+body.touch #hotbar { pointer-events: auto; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: 10px !important; gap: 4px; }
+body.touch .slot { width: 50px; height: 50px; }
+body.touch .slot img { width: 36px; height: 36px; }
+body.touch #prompt { pointer-events: auto; top: 60%; font-size: 16px; padding: 10px 16px; }
+body.touch #gauges { left: 12px; top: 12px; bottom: auto; gap: 6px; }
+body.touch .gauge { width: 58px; height: 58px; }
+body.touch #powerups { top: 82px; }
+body.touch #coins { left: auto; right: 18px; top: 194px; bottom: auto; }
+body.touch #toasts { right: 14px; bottom: auto; top: 222px; }
+body.touch #crosshair { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+body.touch #dial { transform: scale(.85); transform-origin: 50% 0; }
+@media (max-width: 760px) {
+  body.touch #tc-top { right: 150px; }
+  body.touch #coins { top: 150px; }
+  body.touch #toasts { top: 176px; }
+  body.touch #hotbar { bottom: auto !important; top: 92px; }
+}

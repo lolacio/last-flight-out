@@ -7,7 +7,9 @@ An original first-person survival roguelike that runs in the browser. Survive th
 ## Play
 Click **Play** above to play in your browser, or **Download** to get `LastFlight.html` and double-click it to play offline in Chrome or Edge. It is one self-contained file and needs no install.
 
-Controls: WASD move, mouse look, left click attack or harvest (hold it to draw a bow), Space jump, Shift sprint, E interact, Tab inventory, M map, 1-8 hotbar.
+iPad and phones: drag the circle on the left to walk, drag anywhere on the right to look, tap **Run** to toggle running, hold **Hit** to attack (drag off it to aim), **Jump**, **Use**, and tap a hotbar slot to hold it. Double-tap an inventory item to use it.
+
+Keyboard: WASD move, mouse look, left click attack or harvest (hold it to draw a bow), Space jump, Shift sprint, E interact, Tab inventory, M map, 1-8 hotbar.
 
 ## Build
 Sources live in `src/`. `build.mjs` joins them with Three.js (`vendor/`, MIT licence) into `LastFlight.html`:

@@ -317,6 +317,11 @@ function renderInv() {
   renderCraft();
 }
 function clickSlot(i) {
+  if (touch.active) { // double-tap on a touch screen = double-click
+    const now = performance.now();
+    if (lastTapI === i && now - lastTapT < 400) { lastTapI = -1; useSlot(i); return; }
+    lastTapI = i; lastTapT = now;
+  }
   if (invPick < 0) { if (player.inv[i]) invPick = i; }
   else if (invPick === i) invPick = -1;
   else {
