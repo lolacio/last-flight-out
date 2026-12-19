@@ -12,6 +12,7 @@ function setState(s) {
   $('panel').classList.toggle('hidden', s !== 'panel');
   $('mapscreen').classList.toggle('hidden', s !== 'map');
   $('pause').classList.toggle('hidden', s !== 'pause');
+  $('btn-close').classList.toggle('hidden', !(s === 'inv' || s === 'panel' || s === 'map'));
   $('menu').classList.toggle('hidden', s !== 'menu');
   $('end').classList.toggle('hidden', s !== 'end');
   $('hud').classList.toggle('hidden', s === 'menu' || s === 'end');

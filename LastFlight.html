@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#9fd0e6">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Last Flight Out</title>
 <meta name="claude:search" content="A first-person low-poly survival roguelike playable in the browser. You gather wood and ore, craft tools and gear, survive monster nights, beat island bosses and repair a crashed plane, then fight a storm boss on the flying plane. Similar to survival crafting roguelikes; a 3D island game with a day and night cycle.">
@@ -185,6 +187,17 @@ body.touch #dial { transform: scale(.85); transform-origin: 50% 0; }
   body.touch #toasts { top: 176px; }
   body.touch #hotbar { bottom: auto !important; top: 92px; }
 }
+
+/* ---- close button, look speed slider, iPad safe areas */
+#btn-close { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); z-index: 25; border: 0; border-radius: 22px; padding: 0 20px; height: 44px; background: #F28C28; color: #1b1d3a; font-weight: 800; font-size: 16px; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+.sens { flex: 1; accent-color: #4FB3A9; height: 28px; }
+.sens-val { width: 40px; text-align: right; font-weight: 800; font-size: 14px; }
+#hud, #tc { inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.screen { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+html, body { background: #9fd0e6; } /* Safari tints its top bar with this colour, so match the sky */
+body.touch .inv-wrap { max-height: calc(100vh - 90px); overflow: auto; margin-top: 50px; }
+body.touch .panel-box { margin-top: 50px; max-height: calc(100vh - 90px); }
+body.touch .map-box canvas { max-height: calc(100vh - 140px); max-width: 92vw; height: auto; }
 </style>
 </head>
 <body>
@@ -221,6 +234,7 @@ body.touch #dial { transform: scale(.85); transform-origin: 50% 0; }
     <div class="row"><span class="lbl">Mode</span>
       <div class="seg" id="seg-mode"><button data-v="survival" class="on">Survival</button><button data-v="creative">Creative</button></div></div>
     <div class="row"><span class="lbl">Seed</span><input id="seed" placeholder="random" maxlength="16" autocomplete="off"></div>
+    <div class="row"><span class="lbl">Look speed</span><input type="range" class="sens" min="0.2" max="3" step="0.1" value="1"><span class="sens-val">1.0x</span></div>
     <button id="btn-new" class="big">New run</button>
     <div class="controls">WASD move &middot; Shift sprint &middot; Space jump &middot; Mouse look<br>Left click hit or use &middot; E interact &middot; Tab inventory and crafting<br>1&ndash;8 or wheel: hotbar &middot; M map &middot; Esc pause</div>
   </div>
@@ -230,7 +244,7 @@ body.touch #dial { transform: scale(.85); transform-origin: 50% 0; }
   <div class="inv-left">
     <div class="inv-head"><span>Inventory</span><span id="inv-armor"></span></div>
     <div id="inv-grid"></div>
-    <div class="hint">Click a slot, then another, to swap. Double-click armor to wear it, food to eat it, or a pack item to move it to the hotbar. Right-click throws an item away.</div>
+    <div class="hint">Tap or click a slot, then another, to swap. Double-tap or double-click armor to wear it, food to eat it, or a pack item to move it to the hotbar. Right-click throws an item away.</div>
     <div class="inv-head sub"><span>Power-ups</span><span id="pu-count"></span></div>
     <div id="pu-list"></div>
   </div>
@@ -240,12 +254,13 @@ body.touch #dial { transform: scale(.85); transform-origin: 50% 0; }
   </div>
 </div></div>
 
-<div id="panel" class="screen hidden"><div class="panel-box"><div id="panel-title"></div><div id="panel-body"></div><div class="hint">Esc or E to close</div></div></div>
+<div id="panel" class="screen hidden"><div class="panel-box"><div id="panel-title"></div><div id="panel-body"></div><div class="hint">Esc, E or Close to close</div></div></div>
 
 <div id="mapscreen" class="screen hidden"><div class="map-box"><canvas id="bigmap" width="720" height="720"></canvas><div class="hint" id="map-legend"></div></div></div>
 
 <div id="pause" class="screen hidden"><div class="menu-box">
   <div class="title small">Paused</div>
+  <div class="row"><span class="lbl">Look speed</span><input type="range" class="sens" min="0.2" max="3" step="0.1" value="1"><span class="sens-val">1.0x</span></div>
   <button id="btn-resume" class="big">Resume</button>
   <button id="btn-save-quit" class="big alt">Save and quit to menu</button>
 </div></div>
@@ -256,6 +271,7 @@ body.touch #dial { transform: scale(.85); transform-origin: 50% 0; }
   <button id="btn-end" class="big">Back to menu</button>
 </div></div>
 
+<button id="btn-close" class="hidden">&#x2715; Close</button>
 <div id="clicktoplay" class="hidden">Click to play</div>
 <div id="fade"></div>
 <script>
@@ -77778,6 +77794,12 @@ class Grid {
 const fmt = n => (n >= 100000 ? Math.round(n / 1000) + 'k' : n >= 10000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// player settings kept on this device
+const SETTINGS_KEY = 'lastflight.settings.v1';
+const settings = { sens: 1 };
+try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* storage blocked */ }
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* storage blocked */ } }
+
 // ---- 02_data.js
 // ---- game data: difficulty, items, recipes, harvest nodes, enemies, bosses, sentinels, power-ups, crates, plane repairs, trader
 const DIFFS = {
@@ -78986,7 +79008,7 @@ function updatePlayer(dt) {
   if (p.dead) return;
   const creative = game.creative;
   const lookX = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), lookY = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
-  if (lookX || lookY) { p.yaw -= lookX * 2.2 * dt; p.pitch = clamp(p.pitch - lookY * 1.8 * dt, -1.5, 1.5); }
+  if (lookX || lookY) { p.yaw -= lookX * 2.2 * settings.sens * dt; p.pitch = clamp(p.pitch - lookY * 1.8 * settings.sens * dt, -1.5, 1.5); }
   let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   if (touch.active) { f += touch.f; s += touch.s; }
   const moving = Math.abs(f) > 0.05 || Math.abs(s) > 0.05;
@@ -80941,6 +80963,7 @@ function setState(s) {
   $('panel').classList.toggle('hidden', s !== 'panel');
   $('mapscreen').classList.toggle('hidden', s !== 'map');
   $('pause').classList.toggle('hidden', s !== 'pause');
+  $('btn-close').classList.toggle('hidden', !(s === 'inv' || s === 'panel' || s === 'map'));
   $('menu').classList.toggle('hidden', s !== 'menu');
   $('end').classList.toggle('hidden', s !== 'end');
   $('hud').classList.toggle('hidden', s === 'menu' || s === 'end');
@@ -81653,8 +81676,9 @@ function enableTouch() {
     if (ev.pointerId === stickId) { moveStick(ev.clientX, ev.clientY); return; }
     const l = looks.get(ev.pointerId);
     if (!l || game.state !== 'play') return;
-    player.yaw -= (ev.clientX - l.x) * LOOK;
-    player.pitch = clamp(player.pitch - (ev.clientY - l.y) * LOOK, -1.5, 1.5);
+    const k = LOOK * settings.sens;
+    player.yaw -= (ev.clientX - l.x) * k;
+    player.pitch = clamp(player.pitch - (ev.clientY - l.y) * k, -1.5, 1.5);
     l.x = ev.clientX; l.y = ev.clientY;
   });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, ev => release(ev.pointerId));
@@ -81687,6 +81711,19 @@ function enableTouch() {
 // ---- 99_boot.js
 // ---- start-up: menu wiring, keyboard and mouse input, first frame
 let menuDiff = 'normal', menuMode = 'survival';
+// close button and tapping outside a window close the inventory, map and trader panels
+$('btn-close').onclick = () => closeOverlays();
+for (const id of ['inv', 'panel', 'mapscreen']) $(id).addEventListener('click', ev => { if (ev.target === $(id)) closeOverlays(); });
+// look speed slider (main menu and pause menu), remembered on this device
+function showSens() {
+  for (const r of document.querySelectorAll('.sens')) r.value = settings.sens;
+  for (const v of document.querySelectorAll('.sens-val')) v.textContent = settings.sens.toFixed(1) + 'x';
+}
+for (const r of document.querySelectorAll('.sens')) r.addEventListener('input', () => {
+  settings.sens = clamp(+r.value || 1, 0.2, 3);
+  saveSettings(); showSens();
+});
+showSens();
 for (const seg of ['seg-diff', 'seg-mode']) {
   $(seg).addEventListener('click', ev => {
     const b = ev.target.closest('button');
@@ -81727,7 +81764,7 @@ document.addEventListener('pointerlockerror', () => {
 addEventListener('mousemove', ev => {
   if (game.state !== 'play') return;
   if (document.pointerLockElement === canvasEl || (game.noLock && game.rmb)) {
-    const sens = 0.0022;
+    const sens = 0.0022 * settings.sens;
     player.yaw -= ev.movementX * sens;
     player.pitch = clamp(player.pitch - ev.movementY * sens, -1.5, 1.5);
   }

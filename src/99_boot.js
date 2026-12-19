@@ -1,5 +1,18 @@
 // ---- start-up: menu wiring, keyboard and mouse input, first frame
 let menuDiff = 'normal', menuMode = 'survival';
+// close button and tapping outside a window close the inventory, map and trader panels
+$('btn-close').onclick = () => closeOverlays();
+for (const id of ['inv', 'panel', 'mapscreen']) $(id).addEventListener('click', ev => { if (ev.target === $(id)) closeOverlays(); });
+// look speed slider (main menu and pause menu), remembered on this device
+function showSens() {
+  for (const r of document.querySelectorAll('.sens')) r.value = settings.sens;
+  for (const v of document.querySelectorAll('.sens-val')) v.textContent = settings.sens.toFixed(1) + 'x';
+}
+for (const r of document.querySelectorAll('.sens')) r.addEventListener('input', () => {
+  settings.sens = clamp(+r.value || 1, 0.2, 3);
+  saveSettings(); showSens();
+});
+showSens();
 for (const seg of ['seg-diff', 'seg-mode']) {
   $(seg).addEventListener('click', ev => {
     const b = ev.target.closest('button');
@@ -40,7 +53,7 @@ document.addEventListener('pointerlockerror', () => {
 addEventListener('mousemove', ev => {
   if (game.state !== 'play') return;
   if (document.pointerLockElement === canvasEl || (game.noLock && game.rmb)) {
-    const sens = 0.0022;
+    const sens = 0.0022 * settings.sens;
     player.yaw -= ev.movementX * sens;
     player.pitch = clamp(player.pitch - ev.movementY * sens, -1.5, 1.5);
   }

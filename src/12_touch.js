@@ -93,8 +93,9 @@ function enableTouch() {
     if (ev.pointerId === stickId) { moveStick(ev.clientX, ev.clientY); return; }
     const l = looks.get(ev.pointerId);
     if (!l || game.state !== 'play') return;
-    player.yaw -= (ev.clientX - l.x) * LOOK;
-    player.pitch = clamp(player.pitch - (ev.clientY - l.y) * LOOK, -1.5, 1.5);
+    const k = LOOK * settings.sens;
+    player.yaw -= (ev.clientX - l.x) * k;
+    player.pitch = clamp(player.pitch - (ev.clientY - l.y) * k, -1.5, 1.5);
     l.x = ev.clientX; l.y = ev.clientY;
   });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, ev => release(ev.pointerId));

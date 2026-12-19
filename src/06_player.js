@@ -98,7 +98,7 @@ function updatePlayer(dt) {
   if (p.dead) return;
   const creative = game.creative;
   const lookX = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), lookY = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
-  if (lookX || lookY) { p.yaw -= lookX * 2.2 * dt; p.pitch = clamp(p.pitch - lookY * 1.8 * dt, -1.5, 1.5); }
+  if (lookX || lookY) { p.yaw -= lookX * 2.2 * settings.sens * dt; p.pitch = clamp(p.pitch - lookY * 1.8 * settings.sens * dt, -1.5, 1.5); }
   let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   if (touch.active) { f += touch.f; s += touch.s; }
   const moving = Math.abs(f) > 0.05 || Math.abs(s) > 0.05;
