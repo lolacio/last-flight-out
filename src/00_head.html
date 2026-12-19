@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Flight Out</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="crosshair"></div>
+  <div id="vignette"></div>
+  <div id="floaters"></div>
+  <div id="dial"><div id="dial-needle"></div><div id="dial-day">Day 0</div><div id="dial-sub">Day</div></div>
+  <div id="bossbar" class="hidden"><div id="boss-name"></div><div class="bar"><div id="boss-fill"></div></div></div>
+  <div id="hullbar" class="hidden"><div class="lbl">Plane hull</div><div class="bar"><div id="hull-fill"></div></div></div>
+  <div id="powerups"></div>
+  <div id="minimap"><canvas id="mini" width="164" height="164"></canvas></div>
+  <div id="coins"></div>
+  <div id="gauges">
+    <div class="gauge" id="g-hp"><div class="ring"></div><div class="val"></div><div class="lbl">HEALTH</div></div>
+    <div class="gauge" id="g-st"><div class="ring"></div><div class="val"></div><div class="lbl">STAMINA</div></div>
+    <div class="gauge" id="g-hu"><div class="ring"></div><div class="val"></div><div class="lbl">FOOD</div></div>
+  </div>
+  <div id="hotbar"></div>
+  <div id="prompt"></div>
+  <div id="toasts"></div>
+  <div id="banner"></div>
+</div>
+
+<div id="menu" class="screen">
+  <div class="menu-box">
+    <div class="title">Last Flight Out</div>
+    <div class="subtitle">a survival roguelike &middot; working title</div>
+    <button id="btn-continue" class="big hidden">Continue run</button>
+    <div class="row"><span class="lbl">Difficulty</span>
+      <div class="seg" id="seg-diff"><button data-v="easy">Easy</button><button data-v="normal" class="on">Normal</button><button data-v="gamer">Gamer</button></div></div>
+    <div class="row"><span class="lbl">Mode</span>
+      <div class="seg" id="seg-mode"><button data-v="survival" class="on">Survival</button><button data-v="creative">Creative</button></div></div>
+    <div class="row"><span class="lbl">Seed</span><input id="seed" placeholder="random" maxlength="16" autocomplete="off"></div>
+    <button id="btn-new" class="big">New run</button>
+    <div class="controls">WASD move &middot; Shift sprint &middot; Space jump &middot; Mouse look<br>Left click hit or use &middot; E interact &middot; Tab inventory and crafting<br>1&ndash;8 or wheel: hotbar &middot; M map &middot; Esc pause</div>
+  </div>
+</div>
+
+<div id="inv" class="screen hidden"><div class="inv-wrap">
+  <div class="inv-left">
+    <div class="inv-head"><span>Inventory</span><span id="inv-armor"></span></div>
+    <div id="inv-grid"></div>
+    <div class="hint">Click a slot, then another, to swap. Double-click armor to wear it, food to eat it, or a pack item to move it to the hotbar. Right-click throws an item away.</div>
+    <div class="inv-head sub"><span>Power-ups</span><span id="pu-count"></span></div>
+    <div id="pu-list"></div>
+  </div>
+  <div class="inv-right">
+    <div class="inv-head"><span>Crafting</span><span id="craft-near"></span></div>
+    <div id="craft-list"></div>
+  </div>
+</div></div>
+
+<div id="panel" class="screen hidden"><div class="panel-box"><div id="panel-title"></div><div id="panel-body"></div><div class="hint">Esc or E to close</div></div></div>
+
+<div id="mapscreen" class="screen hidden"><div class="map-box"><canvas id="bigmap" width="720" height="720"></canvas><div class="hint" id="map-legend"></div></div></div>
+
+<div id="pause" class="screen hidden"><div class="menu-box">
+  <div class="title small">Paused</div>
+  <button id="btn-resume" class="big">Resume</button>
+  <button id="btn-save-quit" class="big alt">Save and quit to menu</button>
+</div></div>
+
+<div id="end" class="screen hidden"><div class="menu-box">
+  <div class="title small" id="end-title"></div>
+  <div id="end-body"></div>
+  <button id="btn-end" class="big">Back to menu</button>
+</div></div>
+
+<div id="clicktoplay" class="hidden">Click to play</div>
+<div id="fade"></div>
