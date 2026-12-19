@@ -1,6 +1,6 @@
 # Last Flight Out
 
-[![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20PLAY-in%20your%20browser-F28C28?style=for-the-badge)](https://lolacio.github.io/last-flight-out/LastFlight.html) [![Download the game](https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-LastFlight.html-2E3A59?style=for-the-badge)](https://github.com/lolacio/last-flight-out/releases/latest/download/LastFlight.html)
+[![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20PLAY-in%20your%20browser-F28C28?style=for-the-badge)](https://lolacio.github.io/last-flight-out/LastFlight.html?v=2) [![Download the game](https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-LastFlight.html-2E3A59?style=for-the-badge)](https://github.com/lolacio/last-flight-out/releases/latest/download/LastFlight.html)
 
 An original first-person survival roguelike that runs in the browser. Survive the days and nights on a low-poly island, gather and craft, beat the bosses and sentinels, repair your crashed plane, then fight the Squall on its wings.
 
