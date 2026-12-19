@@ -89,13 +89,18 @@ viewScene.add(viewHemi, viewDir);
 const viewRoot = new THREE.Group();
 viewScene.add(viewRoot);
 
+// size the 3D view to the canvas as laid out, which on iPad covers the home-bar strip that innerHeight leaves out
 function onResize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = viewCam.aspect = innerWidth / innerHeight;
+  const w = canvasEl.clientWidth || innerWidth, h = canvasEl.clientHeight || innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = viewCam.aspect = w / h;
   camera.updateProjectionMatrix();
   viewCam.updateProjectionMatrix();
 }
 addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 300));
+if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
+setTimeout(onResize, 0); setTimeout(onResize, 800);
 
 const SKY = { day: new THREE.Color('#8fd3ec'), dusk: new THREE.Color('#f2a070'), night: new THREE.Color('#23264A'), storm: new THREE.Color('#4a4f68') };
 const WATER = { day: new THREE.Color('#1E7F86'), night: new THREE.Color('#123a52') };

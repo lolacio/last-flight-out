@@ -198,6 +198,10 @@ html, body { background: #9fd0e6; } /* Safari tints its top bar with this colour
 body.touch .inv-wrap { max-height: calc(100vh - 90px); overflow: auto; margin-top: 50px; }
 body.touch .panel-box { margin-top: 50px; max-height: calc(100vh - 90px); }
 body.touch .map-box canvas { max-height: calc(100vh - 140px); max-width: 92vw; height: auto; }
+
+/* fill the whole iPad screen, including the strip behind the home bar */
+#view { top: 0; left: 0; right: auto; bottom: auto; width: 100vw; height: 100vh; height: 100lvh; }
+html, body { min-height: 100lvh; }
 </style>
 </head>
 <body>
@@ -275,7 +279,7 @@ body.touch .map-box canvas { max-height: calc(100vh - 140px); max-width: 92vw; h
 <div id="clicktoplay" class="hidden">Click to play</div>
 <div id="fade"></div>
 <script>
-const BUILD_ID = '20261219154648';
+const BUILD_ID = '20261219154921';
 const THREE = (function () { const exports = {}; const module = { exports };
 /**
  * @license
@@ -78850,13 +78854,18 @@ viewScene.add(viewHemi, viewDir);
 const viewRoot = new THREE.Group();
 viewScene.add(viewRoot);
 
+// size the 3D view to the canvas as laid out, which on iPad covers the home-bar strip that innerHeight leaves out
 function onResize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = viewCam.aspect = innerWidth / innerHeight;
+  const w = canvasEl.clientWidth || innerWidth, h = canvasEl.clientHeight || innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = viewCam.aspect = w / h;
   camera.updateProjectionMatrix();
   viewCam.updateProjectionMatrix();
 }
 addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 300));
+if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
+setTimeout(onResize, 0); setTimeout(onResize, 800);
 
 const SKY = { day: new THREE.Color('#8fd3ec'), dusk: new THREE.Color('#f2a070'), night: new THREE.Color('#23264A'), storm: new THREE.Color('#4a4f68') };
 const WATER = { day: new THREE.Color('#1E7F86'), night: new THREE.Color('#123a52') };

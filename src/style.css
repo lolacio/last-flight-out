@@ -187,3 +187,7 @@ html, body { background: #9fd0e6; } /* Safari tints its top bar with this colour
 body.touch .inv-wrap { max-height: calc(100vh - 90px); overflow: auto; margin-top: 50px; }
 body.touch .panel-box { margin-top: 50px; max-height: calc(100vh - 90px); }
 body.touch .map-box canvas { max-height: calc(100vh - 140px); max-width: 92vw; height: auto; }
+
+/* fill the whole iPad screen, including the strip behind the home bar */
+#view { top: 0; left: 0; right: auto; bottom: auto; width: 100vw; height: 100vh; height: 100lvh; }
+html, body { min-height: 100lvh; }
