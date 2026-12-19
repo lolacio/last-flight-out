@@ -103,5 +103,19 @@ startWorld(hashStr('last-flight-menu'), 'normal', false);
 setState('menu');
 refreshContinue();
 requestAnimationFrame(frame);
+
+// online copies check for a newer build and switch to it while still on the menu, so no progress is lost
+function checkForUpdate() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => (r.ok ? r.text() : ''))
+    .then(v => {
+      v = v.trim();
+      if (/^\d{14}$/.test(v) && v > BUILD_ID && game.state === 'menu') location.replace('LastFlight.html?v=' + v);
+    })
+    .catch(() => {});
+}
+checkForUpdate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
 // handle for debugging and automated playtests
 window.__lf = { game, player, world, enemies, S, spawnEnemy, give, gainPU, ITEMS, startFinal, newRun, killEnemy, invAdd, invChanged, recomputeStats, saveGame, stepSim, AI, world, BOSSES };

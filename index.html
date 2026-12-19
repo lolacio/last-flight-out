@@ -1,4 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Last Flight Out</title>
-<meta http-equiv="refresh" content="0; url=LastFlight.html?v=3">
-</head><body><a href="LastFlight.html?v=3">Play Last Flight Out</a></body></html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#9fd0e6">
+<title>Last Flight Out</title>
+<style>html,body{margin:0;height:100%;background:#9fd0e6;font:600 18px system-ui,-apple-system,sans-serif;color:#1b1d3a;display:flex;align-items:center;justify-content:center}</style>
+</head><body><a id="go" href="LastFlight.html">Loading Last Flight Out...</a>
+<script>
+// always open the newest build: version.txt is fetched fresh every time, the game file is opened under that version
+const go = v => location.replace('LastFlight.html?v=' + (v || Date.now()));
+fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => go(t.trim())).catch(() => go());
+setTimeout(() => go(), 4000);
+</script></body></html>

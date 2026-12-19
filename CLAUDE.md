@@ -25,4 +25,5 @@ Original first-person survival roguelike in the browser: survive days and nights
 ## Hosting
 - Public repo https://github.com/lolacio/last-flight-out (made public at the user's request on 2026-12-19). GitHub Pages serves https://lolacio.github.io/last-flight-out/LastFlight.html from main.
 - To update the live game: rebuild, commit, `git push`. Also replace the release asset: `gh release upload v0.1 LastFlight.html --clobber`.
+- Auto-update: each build stamps `BUILD_ID` and writes `version.txt`. `index.html` and the game's menu fetch `version.txt` fresh and jump to `LastFlight.html?v=<newest>`, which gets around GitHub Pages' 10-minute cache. Always commit `version.txt` with the build.
 - Commits use the GitHub noreply email (set in this repo's git config) so the user's personal email stays out of the public history.
