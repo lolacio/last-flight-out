@@ -18,3 +18,8 @@ Original first-person survival roguelike in the browser: survive days and nights
 ## Not built yet (later)
 - Co-op and Versus mode, and the per-player material and HP scaling (the code assumes 1 player).
 - Passive power-up damage (blades, fireflies, drones, burn) scales by +15% per day, which is our own addition to the doc's base numbers.
+
+## Hosting
+- Public repo https://github.com/lolacio/last-flight-out (made public at the user's request on 2026-12-19). GitHub Pages serves https://lolacio.github.io/last-flight-out/LastFlight.html from main.
+- To update the live game: rebuild, commit, `git push`. Also replace the release asset: `gh release upload v0.1 LastFlight.html --clobber`.
+- Commits use the GitHub noreply email (set in this repo's git config) so the user's personal email stays out of the public history.
